@@ -1,0 +1,25 @@
+# Blueprint Render — déploiement en un clic depuis un repo GitHub.
+# Render → New → Blueprint → sélectionne le repo. Renseigne ensuite les
+# variables marquées "sync: false" dans le dashboard.
+services:
+  - type: web
+    name: blendit
+    runtime: docker
+    plan: starter          # 512 Mo RAM ; suffisant pour démarrer
+    region: frankfurt      # au plus près de la France
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false        # à saisir dans le dashboard (secret)
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true  # Render génère une chaîne aléatoire forte
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+    disk:
+      name: blendit-data
+      mountPath: /app/data   # base de commandes persistante
+      sizeGB: 1

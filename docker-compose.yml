@@ -1,0 +1,28 @@
+# Déploiement VPS (OVH, Hetzner, etc.) :
+#   1. Copier .env.example → .env et renseigner les secrets.
+#   2. docker compose up -d --build
+#   3. Mettre un reverse-proxy HTTPS devant (Caddy/Nginx) — voir DEPLOY.md.
+#
+# Le volume "blendit-data" garde les commandes entre les redéploiements.
+
+services:
+  web:
+    build:
+      context: .
+    image: blendit:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      # Requis (le conteneur refuse de démarrer utilement sans) :
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Definir ADMIN_PASSWORD dans .env}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?Definir ADMIN_SESSION_SECRET dans .env}
+      # Optionnels (absents = mode démo, aucun paiement réel) :
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    volumes:
+      - blendit-data:/app/data
+
+volumes:
+  blendit-data:

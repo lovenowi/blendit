@@ -1,0 +1,31 @@
+# Dépendances et artefacts (reconstruits dans l'image)
+node_modules
+.next
+out
+build
+
+# Données locales (ne jamais copier dans l'image — volume au runtime)
+data
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Git / IDE / OS
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+
+# Docs & config de déploiement (inutiles au build)
+*.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+render.yaml
+
+# Divers
+npm-debug.log*
+.claude
