@@ -44,12 +44,13 @@ const noStore = { key: "Cache-Control", value: "no-store, must-revalidate" };
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Sortie autonome (Docker/VPS) : Next copie le strict nécessaire dans
-  // .next/standalone (serveur + node_modules tracés). On fixe la racine de
-  // traçage au dossier du projet pour que le serveur soit à standalone/server.js
-  // (et non nesté sous "Nouveau dossier/").
-  output: "standalone",
-  outputFileTracingRoot: path.resolve(process.cwd()),
+  // Sortie autonome UNIQUEMENT hors Vercel (Docker/Railway/VPS) : Next copie le
+  // strict nécessaire dans .next/standalone. Sur Vercel, cette option casse le
+  // routage (404) car Vercel gère sa propre sortie → on la désactive quand la
+  // variable d'environnement VERCEL est présente.
+  ...(process.env.VERCEL
+    ? {}
+    : { output: "standalone" as const, outputFileTracingRoot: path.resolve(process.cwd()) }),
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
